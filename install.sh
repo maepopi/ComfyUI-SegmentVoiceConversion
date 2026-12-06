@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Creates the external venvs used by the Segment Voice Conversion and Voice Clone TTS nodes, and writes config.json.
+# Creates the external venvs used by Segment Voice Conversion and writes config.json.
 # Nothing is installed into ComfyUI's own Python environment.
 #
 #   whisper    : orchestrator (openai-whisper, numpy, scipy, soundfile)
 #   seedvc     : Seed-VC (GPL-3.0), cloned from GitHub
-#   chatterbox : Chatterbox VC and Chatterbox Multilingual TTS for voice cloning (MIT), from PyPI
+#   chatterbox : Chatterbox VC (MIT), from PyPI
 #   rvc        : RVC inference via rvc-python (MIT), HuBERT + RMVPE weights from the official RVC repo (MIT)
 #
 # Usage: ./install.sh [whisper|seedvc|chatterbox|rvc|all]   (default: all)
@@ -49,7 +49,7 @@ setup_chatterbox() {
   log "chatterbox venv"
   make_env chatterbox 3.11
   pipi chatterbox torch==2.6.0 torchaudio==2.6.0 --index-url "$TORCH_INDEX_CHATTERBOX"
-  pipi chatterbox chatterbox-tts==0.1.7 pyloudnorm
+  pipi chatterbox chatterbox-tts
 }
 
 setup_rvc() {

@@ -75,45 +75,12 @@ source, so accent, rhythm and emotion come from the generated track.
 Tip: give H3 the **real** voice clip as its audio reference rather than a TTS clone. In our tests the real clip scored
 best as a reference (0.578 vs 0.556 for the best clone).
 
-## Voice Clone TTS node
+## Companion node: voice cloning
 
-**Voice Clone TTS (Chatterbox)** (category `audio/voice conversion`) speaks a text with the voice of a reference clip,
-using [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox) (MIT, 23 languages) in the `chatterbox`
-venv. Its main use: building the `<Audio 1>` reference of MiniMax H3 **in the scene's language**. H3 copies the
-reference voice with its accent, so an English-speaking reference gives a French line with an English accent.
-
-| Input | Description |
-| --- | --- |
-| `reference_audio` | Clean clip of the voice to clone, ideally 10–15 s. Any language. |
-| `text` | Text to speak. For an H3 reference, 10–15 s of calm speech works best. |
-| `language` | Language of the text (`fr`, `en`, `de`, …). |
-| `t3_model` | Chatterbox Multilingual version: `v3` (default) or `v2`. |
-| `cfg_weight` | `0` (default) removes most of the accent inherited from a reference in another language. Higher values follow the reference's delivery more closely, accent included. |
-| `exaggeration` | Expressiveness: 0.25–0.3 is softer, 0.5 neutral. |
-| `temperature`, `seed` | Sampling. Each seed is a different take: try a few. |
-| `free_vram` | Unloads ComfyUI's models first (needed on 12 GB GPUs). |
-
-Outputs: `audio` (mono, 24 kHz, silence trimmed, −23 LUFS) and a short `report`.
-
-Workflow that worked best in our French tests (English-speaking reference, French scene):
-
-```
-Load Audio (real voice, 10–15 s) ─┬─> Voice Clone TTS (fr, v3, cfg_weight 0) ─> MiniMax H3 <Audio 1>
-                                  └─────────────────────────────────────────────> Segment Voice Conversion target_voice
-MiniMax H3 audio ─> Segment Voice Conversion (language fr) ─> Create Video
-```
-
-Measured on the H3 output, turbo pass (similarity to the averaged fingerprint of the real speaker / "French-ness"
-of the accent from Whisper + VoxLingua107 language ID, 0 = English, 1 = native; a noisy signal, listen to confirm):
-
-| H3 `<Audio 1>` and post-processing | Similarity | French-ness |
-| --- | --- | --- |
-| English-speaking real clip | 0.57–0.58 | 0.41–0.57 |
-| Cloned French reference (this node) | 0.54 | 0.88 |
-| Cloned French reference + Chatterbox VC | **0.64** | **0.83** |
-| Cloned French reference + Seed-VC | 0.68 | 0.60 |
-
-Seed-VC brings back the accent of the English reference clip; Chatterbox VC keeps the French delivery.
+To build the `<Audio 1>` reference of MiniMax H3 in the scene's language (so that the character does not inherit
+the accent of a reference recorded in another language), use
+[ComfyUI-VoiceCloneTTS](https://github.com/maepopi/ComfyUI-VoiceCloneTTS) (Chatterbox Multilingual, CosyVoice3,
+XTTS-v2), then fix the timbre with this node.
 
 ## Installation
 
@@ -144,7 +111,7 @@ folder. RVC models trained with the WebUI (v1 or v2, 32/40/48 kHz) can be used a
 ## Licenses
 
 - This node: GPL-3.0.
-- Seed-VC: GPL-3.0. Chatterbox (VC and Multilingual TTS): MIT. OpenAI Whisper: MIT.
+- Seed-VC: GPL-3.0. Chatterbox: MIT. OpenAI Whisper: MIT.
 - RVC: Retrieval-based-Voice-Conversion-WebUI (inference code, HuBERT and RMVPE weights): MIT.
   rvc-python: MIT. fairseq: MIT. faiss: MIT. torchcrepe: MIT. pyworld: MIT. praat-parselmouth: GPL-3.0.
   Your own RVC models follow the terms of the data they were trained on.

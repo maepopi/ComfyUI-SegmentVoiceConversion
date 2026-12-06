@@ -36,13 +36,5 @@
       "model": "",
       "index": ""
     }
-  },
-  "tts": {
-    "chatterbox": {
-      "label": "Chatterbox Multilingual",
-      "license": "MIT",
-      "python": "__SVC_HOME__/envs/chatterbox/bin/python",
-      "worker": "worker_clone_chatterbox.py"
-    }
   }
 }
