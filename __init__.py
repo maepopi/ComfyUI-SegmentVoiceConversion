@@ -1,4 +1,8 @@
-"""Voice conversion restricted to the spoken segments of a track (Seed-VC / Chatterbox VC)."""
-from .nodes import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
+"""Voice tools for ComfyUI: segment-level voice conversion (Seed-VC / Chatterbox VC / RVC) and voice cloning TTS."""
+from .clone_node import NODE_CLASS_MAPPINGS as _CLONE_CLASSES, NODE_DISPLAY_NAME_MAPPINGS as _CLONE_NAMES
+from .nodes import NODE_CLASS_MAPPINGS as _VC_CLASSES, NODE_DISPLAY_NAME_MAPPINGS as _VC_NAMES
+
+NODE_CLASS_MAPPINGS = {**_VC_CLASSES, **_CLONE_CLASSES}
+NODE_DISPLAY_NAME_MAPPINGS = {**_VC_NAMES, **_CLONE_NAMES}
 
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]

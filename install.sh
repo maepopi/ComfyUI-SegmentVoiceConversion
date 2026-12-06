@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Creates the external venvs used by Segment Voice Conversion and writes config.json.
+# Creates the external venvs used by the Segment Voice Conversion and Voice Clone TTS nodes, and writes config.json.
 # Nothing is installed into ComfyUI's own Python environment.
 #
 #   whisper    : orchestrator (openai-whisper, numpy, scipy, soundfile)
 #   seedvc     : Seed-VC (GPL-3.0), cloned from GitHub
-#   chatterbox : Chatterbox VC (MIT), from PyPI
+#   chatterbox : Chatterbox VC and Chatterbox Multilingual TTS for voice cloning (MIT), from PyPI
+#   rvc        : RVC inference via rvc-python (MIT), HuBERT + RMVPE weights from the official RVC repo (MIT)
 #
-# Usage: ./install.sh [whisper|seedvc|chatterbox|all]   (default: all)
+# Usage: ./install.sh [whisper|seedvc|chatterbox|rvc|all]   (default: all)
 # Install location: $SVC_HOME (default: <this folder>/.svc). Requires uv and git.
 set -euo pipefail
 
@@ -16,6 +17,7 @@ ENVS="$SVC_HOME/envs"
 SRC="$SVC_HOME/src"
 TORCH_INDEX="${TORCH_INDEX:-https://download.pytorch.org/whl/cu121}"
 TORCH_INDEX_CHATTERBOX="${TORCH_INDEX_CHATTERBOX:-https://download.pytorch.org/whl/cu124}"
+RVC_BASE_URL="https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main"
 
 log() { echo "[$(date +%H:%M:%S)] $*"; }
 command -v uv >/dev/null || { echo "uv is required: https://docs.astral.sh/uv/"; exit 1; }
@@ -47,7 +49,22 @@ setup_chatterbox() {
   log "chatterbox venv"
   make_env chatterbox 3.11
   pipi chatterbox torch==2.6.0 torchaudio==2.6.0 --index-url "$TORCH_INDEX_CHATTERBOX"
-  pipi chatterbox chatterbox-tts
+  pipi chatterbox chatterbox-tts==0.1.7 pyloudnorm
+}
+
+setup_rvc() {
+  log "rvc venv"
+  make_env rvc 3.10
+  pipi rvc torch==2.4.0 torchaudio==2.4.0 --index-url "$TORCH_INDEX"
+  # fairseq 0.12.2 is built from source on Python 3.10; pyworld still imports pkg_resources (setuptools < 81).
+  pipi rvc rvc-python==0.1.5 "setuptools<81"
+  # rvc-python reads HuBERT and RMVPE from its own base_model/ folder: fetch them from the official RVC repo.
+  local base
+  base="$("$ENVS/rvc/bin/python" -c 'import importlib.util as u, os; print(os.path.dirname(u.find_spec("rvc_python").origin))')/base_model"
+  mkdir -p "$base"
+  for f in hubert_base.pt rmvpe.pt rmvpe.onnx; do
+    [[ -s "$base/$f" ]] || { curl -fL --retry 3 -o "$base/$f.part" "$RVC_BASE_URL/$f" && mv "$base/$f.part" "$base/$f"; }
+  done
 }
 
 write_config() {
@@ -57,7 +74,7 @@ write_config() {
 }
 
 target=${1:-all}
-for t in whisper seedvc chatterbox; do
+for t in whisper seedvc chatterbox rvc; do
   if [[ $target == all || $target == "$t" ]]; then "setup_$t"; fi
 done
 write_config

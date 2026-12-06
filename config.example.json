@@ -12,12 +12,37 @@
       "worker": "worker_seedvc.py",
       "cwd": "__SVC_HOME__/src/seed-vc"
     },
+    "seedvc_v2": {
+      "label": "Seed-VC V2 (timbre only)",
+      "license": "GPL-3.0",
+      "python": "__SVC_HOME__/envs/seedvc/bin/python",
+      "worker": "worker_seedvc_v2.py",
+      "cwd": "__SVC_HOME__/src/seed-vc"
+    },
     "chatterboxvc": {
       "label": "Chatterbox VC",
       "license": "MIT",
       "python": "__SVC_HOME__/envs/chatterbox/bin/python",
       "worker": "worker_chatterboxvc.py",
       "cwd": null
+    },
+    "rvc": {
+      "label": "RVC (trained model)",
+      "license": "MIT",
+      "python": "__SVC_HOME__/envs/rvc/bin/python",
+      "worker": "worker_rvc.py",
+      "cwd": null,
+      "target": "model",
+      "model": "",
+      "index": ""
+    }
+  },
+  "tts": {
+    "chatterbox": {
+      "label": "Chatterbox Multilingual",
+      "license": "MIT",
+      "python": "__SVC_HOME__/envs/chatterbox/bin/python",
+      "worker": "worker_clone_chatterbox.py"
     }
   }
 }
