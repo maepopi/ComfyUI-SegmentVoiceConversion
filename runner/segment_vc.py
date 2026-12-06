@@ -5,8 +5,7 @@ Usage: ``segment_vc.py job.json`` (written by the ComfyUI node).
 1. Whisper (forced language, temperature 0) returns the time-stamped words of the track.
 2. Each word is widened by ``pad_s``; touching intervals are merged.
    Manual segments (``extra_segments``) are added before merging.
-3. Whisper is released, then the converter worker runs in its own venv. Seed-VC and Chatterbox clone a
-   reference clip (``target_npy``); RVC uses a trained model instead (``rvc`` settings, no reference clip).
+3. Whisper is released, then the converter worker runs in its own venv.
 4. Each converted segment is put back in place: length fitted, loudness matched
    to the original, 20 ms crossfades. Outside the segments the track is untouched.
 """
@@ -83,16 +82,15 @@ def merge_segments(spans: list[tuple[float, float]], pad_s: float, total_s: floa
     return [(a, b) for a, b in segs if b - a > 0.05]
 
 
-def run_worker(job: dict, items: list[dict], target_wav: Path | None) -> None:
-    """Runs the converter worker in its own venv (Seed-VC, Chatterbox VC or RVC)."""
+def run_worker(job: dict, items: list[dict], target_wav: Path) -> None:
+    """Runs the converter worker in its own venv (Seed-VC or Chatterbox VC)."""
     mcfg = job["method_cfg"]
     manifest = Path(job["work_dir"]) / "manifest.json"
-    manifest.write_text(json.dumps({"target": str(target_wav) if target_wav else None, "items": items,
+    manifest.write_text(json.dumps({"target": str(target_wav), "items": items,
                                     "diffusion_steps": job["diffusion_steps"],
                                     "inference_cfg_rate": job["inference_cfg_rate"],
                                     "similarity_cfg_rate": job.get("similarity_cfg_rate", 0.7),
-                                    "convert_style": job.get("convert_style", False),
-                                    "rvc": job.get("rvc")}), encoding="utf-8")
+                                    "convert_style": job.get("convert_style", False)}), encoding="utf-8")
     worker = Path(job["runner_dir"]) / mcfg["worker"]
     log.info("Converting %d segment(s) with %s", len(items), mcfg["label"])
     subprocess.run([mcfg["python"], str(worker), str(manifest)], cwd=mcfg.get("cwd") or job["runner_dir"], check=True)
@@ -140,11 +138,9 @@ def main(job_path: str) -> None:
         report["warning"] = "no speech detected: track returned unchanged"
         np.save(job["out_npy"], track)
     else:
-        target_wav = None
-        if job.get("target_npy"):  # absent with RVC: the target voice is the trained model
-            target = np.load(job["target_npy"]).astype(np.float32).mean(axis=0)
-            target_wav = work / "target.wav"
-            sf.write(str(target_wav), target, int(job["target_sample_rate"]))
+        target = np.load(job["target_npy"]).astype(np.float32).mean(axis=0)
+        target_wav = work / "target.wav"
+        sf.write(str(target_wav), target, int(job["target_sample_rate"]))
         (work / "segments").mkdir(exist_ok=True)
         (work / "converted").mkdir(exist_ok=True)
         items = []

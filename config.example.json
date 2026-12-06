@@ -25,16 +25,6 @@
       "python": "__SVC_HOME__/envs/chatterbox/bin/python",
       "worker": "worker_chatterboxvc.py",
       "cwd": null
-    },
-    "rvc": {
-      "label": "RVC (trained model)",
-      "license": "MIT",
-      "python": "__SVC_HOME__/envs/rvc/bin/python",
-      "worker": "worker_rvc.py",
-      "cwd": null,
-      "target": "model",
-      "model": "",
-      "index": ""
     }
   }
 }
